@@ -1,5 +1,7 @@
 # VectorShift Pipeline Builder 🚀
 
+[![Watch the Demo](https://img.shields.io/badge/🎬_Watch_the_Video_Demo-Blue?style=for-the-badge&logo=google-drive&logoColor=white)](https://drive.google.com/file/d/1yJgh1VT6C_Ijv7WjBp9bejMVLoiU1GQ0/view?usp=sharing)
+
 A modern, interactive pipeline builder built for the VectorShift Technical Assessment. This full-stack application allows users to visually construct Directed Acyclic Graphs (DAGs) representing data workflows, complete with dynamic variable parsing, premium glassmorphic UI, and real-time backend validation.
 
 ## ✨ Key Features
