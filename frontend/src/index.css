@@ -1,0 +1,962 @@
+/* ============================================
+   VectorShift Pipeline Builder
+   Dark + Light (Glass) Theme System
+   — Refined UI/UX Polish
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ===== CSS Variables — Dark Theme (default) ===== */
+:root {
+  --bg-primary: #0f0f1a;
+  --bg-secondary: #1e1e2e;
+  --bg-tertiary: #12121e;
+  --bg-input: #12121e;
+  --border-color: #313155;
+  --border-hover: #6366f1;
+  --text-primary: #e2e8f0;
+  --text-secondary: #cbd5e1;
+  --text-muted: #64748b;
+  --text-label: #94a3b8;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --accent-green: #10b981;
+  --node-bg: #1e1e2e;
+  --node-border: #313155;
+  --node-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --node-shadow-hover: 0 4px 24px rgba(99, 102, 241, 0.15), 0 0 0 1px rgba(99, 102, 241, 0.3);
+  --node-backdrop: none;
+  --toolbar-bg: #12121e;
+  --toolbar-border: #1e1e38;
+  --submit-bg: #12121e;
+  --canvas-bg: #0f0f1a;
+  --canvas-dot: rgba(99, 102, 241, 0.08);
+  --minimap-bg: #12121e;
+  --minimap-node: #313155;
+  --controls-bg: #1e1e2e;
+  --controls-border: #313155;
+  --controls-icon: #94a3b8;
+  --edge-color: #6366f1;
+  --scrollbar-thumb: #313155;
+  --handle-border: #1e1e2e;
+  --glass-shine: none;
+  --cursor-bg: rgba(139, 92, 246, 0.18);
+  --cursor-border: rgba(139, 92, 246, 0.40);
+  --cursor-glow: 0 0 10px rgba(139, 92, 246, 0.15), 0 0 4px rgba(139, 92, 246, 0.08);
+  --delete-bg: rgba(239, 68, 68, 0.15);
+  --delete-color: #ef4444;
+  --delete-hover-bg: rgba(239, 68, 68, 0.9);
+  --theme-toggle-bg: #1e1e2e;
+  --badge-bg: rgba(99, 102, 241, 0.15);
+  --badge-color: #818cf8;
+  --result-bg: rgba(30, 30, 46, 0.92);
+  --result-border: rgba(99, 102, 241, 0.2);
+}
+
+/* ===== Light / Glass Theme ===== */
+[data-theme="light"] {
+  --bg-primary: #e8edf5;
+  --bg-secondary: rgba(255, 255, 255, 0.45);
+  --bg-tertiary: rgba(255, 255, 255, 0.3);
+  --bg-input: rgba(255, 255, 255, 0.5);
+  --border-color: rgba(255, 255, 255, 0.4);
+  --border-hover: #6366f1;
+  --text-primary: #1e293b;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-label: #475569;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --accent-green: #10b981;
+  --node-bg: rgba(255, 255, 255, 0.28);
+  --node-border: rgba(255, 255, 255, 0.45);
+  --node-shadow: 0 8px 32px rgba(99, 102, 241, 0.08), 0 2px 8px rgba(0,0,0,0.06);
+  --node-shadow-hover: 0 8px 40px rgba(99, 102, 241, 0.18), 0 0 0 1px rgba(99, 102, 241, 0.3);
+  --node-backdrop: blur(14px) saturate(1.4);
+  --toolbar-bg: rgba(255, 255, 255, 0.35);
+  --toolbar-border: rgba(255, 255, 255, 0.3);
+  --submit-bg: rgba(255, 255, 255, 0.35);
+  --canvas-bg: #edf1fa;
+  --canvas-dot: rgba(99, 102, 241, 0.14);
+  --minimap-bg: rgba(255, 255, 255, 0.5);
+  --minimap-node: rgba(99, 102, 241, 0.25);
+  --controls-bg: rgba(255, 255, 255, 0.6);
+  --controls-border: rgba(255, 255, 255, 0.4);
+  --controls-icon: #475569;
+  --edge-color: #6366f1;
+  --scrollbar-thumb: rgba(99, 102, 241, 0.2);
+  --handle-border: rgba(255, 255, 255, 0.6);
+  --glass-shine: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 50%);
+  --cursor-bg: rgba(139, 92, 246, 0.15);
+  --cursor-border: rgba(139, 92, 246, 0.35);
+  --cursor-glow: 0 0 10px rgba(139, 92, 246, 0.18), 0 0 4px rgba(139, 92, 246, 0.08);
+  --delete-bg: rgba(239, 68, 68, 0.1);
+  --delete-color: #dc2626;
+  --delete-hover-bg: rgba(239, 68, 68, 0.85);
+  --theme-toggle-bg: rgba(255, 255, 255, 0.5);
+  --badge-bg: rgba(99, 102, 241, 0.1);
+  --badge-color: #4f46e5;
+  --result-bg: rgba(255, 255, 255, 0.75);
+  --result-border: rgba(99, 102, 241, 0.15);
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  cursor: none !important;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+  transition: background 0.4s ease, color 0.3s ease;
+}
+
+/* ===== App Layout ===== */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: var(--bg-primary);
+  transition: background 0.4s ease;
+}
+
+.app-main {
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+  position: relative;
+}
+
+/* ========================================
+   CUSTOM CURSOR
+   ======================================== */
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  will-change: transform;
+}
+
+/* light purple glassy circle — default */
+.cursor-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cursor-bg);
+  border: 1.5px solid var(--cursor-border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: var(--cursor-glow);
+  transform: translate(-50%, -50%);
+  transition: width 0.12s ease, height 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* pop on press */
+.cursor-dot.pressing {
+  width: 7px;
+  height: 7px;
+  background: rgba(139, 92, 246, 0.25);
+  border-color: rgba(139, 92, 246, 0.6);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.2);
+}
+
+/* connection-handle hover — larger purple glow */
+.cursor-dot.connecting {
+  width: 14px;
+  height: 14px;
+  background: rgba(139, 92, 246, 0.15);
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+}
+
+/* I-beam for text editing */
+.cursor-ibeam {
+  opacity: 0.9;
+}
+
+/* hand wrapper — light purple, transparent, smaller */
+.cursor-hand-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.08);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.1);
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease;
+}
+
+/* WHITE hands — remove yellow emoji color */
+.cursor-hand-wrap span {
+  font-size: 12px;
+  line-height: 1;
+  filter: brightness(0) invert(1);
+  opacity: 0.9;
+}
+
+.cursor-hand-wrap.grabbing {
+  transform: translate(-50%, -50%) scale(0.85);
+}
+
+/* ========================================
+   CANVAS
+   ======================================== */
+.canvas-wrapper {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+.react-flow {
+  background: var(--canvas-bg) !important;
+  transition: background 0.4s ease;
+}
+
+.react-flow__background {
+  background: var(--canvas-bg) !important;
+  transition: background 0.4s ease;
+}
+
+/* empty state */
+.canvas-empty-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.45;
+}
+
+.canvas-empty-hint span {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.canvas-empty-hint .hint-icon {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+/* ===== Edges ===== */
+.react-flow__edge-path {
+  stroke: var(--edge-color) !important;
+  stroke-width: 2 !important;
+}
+
+.react-flow__edge.animated path {
+  stroke: var(--edge-color) !important;
+}
+
+/* connection line while dragging — smooth flowing dash */
+.react-flow__connection-path {
+  stroke: var(--accent-light) !important;
+  stroke-width: 2 !important;
+  stroke-dasharray: 6 4;
+  animation: connectionDash 0.5s linear infinite;
+}
+
+@keyframes connectionDash {
+  to { stroke-dashoffset: -10; }
+}
+
+/* ===== MiniMap ===== */
+.react-flow__minimap {
+  background: var(--minimap-bg) !important;
+  border: 1px solid var(--controls-border) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+  transition: background 0.3s ease;
+}
+
+.react-flow__minimap-mask {
+  fill: rgba(99, 102, 241, 0.08) !important;
+  stroke: var(--accent) !important;
+  stroke-width: 1 !important;
+}
+
+.react-flow__minimap-node {
+  fill: var(--minimap-node) !important;
+  stroke: none !important;
+}
+
+/* ===== Controls ===== */
+.react-flow__controls {
+  border: 1px solid var(--controls-border) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+  backdrop-filter: blur(8px);
+}
+
+.react-flow__controls-button {
+  background: var(--controls-bg) !important;
+  border-bottom: 1px solid var(--controls-border) !important;
+  fill: var(--controls-icon) !important;
+  width: 28px !important;
+  height: 28px !important;
+  transition: background 0.2s ease;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--bg-secondary) !important;
+  fill: var(--text-primary) !important;
+}
+
+/* ===== Selection ===== */
+.react-flow__selection {
+  background: rgba(99, 102, 241, 0.08) !important;
+  border: 1px solid rgba(99, 102, 241, 0.4) !important;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+/* ========================================
+   NODE STYLES
+   ======================================== */
+.vs-node {
+  background: var(--node-bg);
+  border: 1px solid var(--node-border);
+  border-radius: 10px;
+  box-shadow: var(--node-shadow);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.3s ease;
+  position: relative;
+  overflow: visible;
+  backdrop-filter: var(--node-backdrop);
+  -webkit-backdrop-filter: var(--node-backdrop);
+}
+
+/* glass shine overlay — light theme */
+.vs-node::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 10px;
+  background: var(--glass-shine);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vs-node:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--node-shadow-hover);
+}
+
+.react-flow__node.selected .vs-node {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3), var(--node-shadow-hover);
+}
+
+/* ===== Node Delete Button ===== */
+.vs-node-delete {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--delete-bg);
+  border: 1px solid var(--delete-color);
+  color: var(--delete-color);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.15s ease, transform 0.15s ease;
+  z-index: 10;
+  line-height: 1;
+  padding: 0;
+  font-weight: 600;
+}
+
+.vs-node:hover .vs-node-delete {
+  opacity: 1;
+}
+
+.vs-node-delete:hover {
+  background: var(--delete-hover-bg) !important;
+  color: #fff !important;
+  transform: scale(1.15);
+}
+
+/* ===== Node Header ===== */
+.vs-node-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 9px 9px 0 0;
+  font-weight: 600;
+  color: #fff;
+  user-select: none;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.vs-node-icon { font-size: 14px; line-height: 1; }
+.vs-node-title { font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase; }
+
+/* ===== Node Body ===== */
+.vs-node-body {
+  padding: 10px 14px 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.vs-node-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ========================================
+   FORM ELEMENTS (clean spacing, no overlap)
+   ======================================== */
+.vs-label {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-label);
+  letter-spacing: 0.5px;
+  margin-bottom: 3px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vs-input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.vs-input:focus { border-color: var(--accent); }
+
+.vs-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.55;
+  font-style: normal;
+}
+
+.vs-select {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 24px;
+}
+
+.vs-select:focus { border-color: var(--accent); }
+
+.vs-textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  resize: none;
+  min-width: 160px;
+  min-height: 60px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  line-height: 1.5;
+}
+
+.vs-textarea:focus { border-color: #0ea5e9; }
+
+.vs-textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.55;
+  font-style: normal;
+}
+
+.vs-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ========================================
+   HANDLES — with pop-out hover
+   ======================================== */
+.vs-handle {
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50% !important;
+  border: 2px solid var(--handle-border) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease;
+}
+
+/* invisible larger hit area for easier targeting */
+.vs-handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+/* pop-out on hover with spring overshoot */
+.vs-handle:hover {
+  transform: scale(1.6);
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.55);
+}
+
+.vs-handle-input {
+  background: var(--accent) !important;
+}
+
+.vs-handle-output {
+  background: var(--accent-green) !important;
+}
+
+/* handle labels — OUTSIDE the node for zero overlap */
+.vs-handle-label {
+  position: absolute;
+  font-size: 9px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.vs-node:hover .vs-handle-label {
+  opacity: 1;
+}
+
+.vs-handle-label-left {
+  right: calc(100% + 6px);
+  transform: translateY(-50%);
+  text-align: right;
+}
+
+.vs-handle-label-right {
+  left: calc(100% + 6px);
+  transform: translateY(-50%);
+}
+
+/* dynamic variable labels — also outside */
+.vs-var-label {
+  position: absolute;
+  right: calc(100% + 6px);
+  transform: translateY(-50%);
+  font-size: 9px;
+  color: var(--accent-light);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* ========================================
+   TOOLBAR — horizontal top bar
+   ======================================== */
+.vs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--toolbar-border);
+  padding: 10px 16px;
+  gap: 12px;
+  backdrop-filter: blur(10px);
+  transition: background 0.3s ease, border-color 0.3s ease;
+  flex-shrink: 0;
+}
+
+.vs-toolbar-nodes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  flex: 1;
+}
+
+.vs-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.vs-theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--theme-toggle-bg);
+  font-size: 15px;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.vs-theme-toggle:hover {
+  border-color: var(--accent);
+  transform: scale(1.05);
+}
+
+.vs-clear-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  transition: background 0.2s ease, transform 0.15s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.vs-clear-btn:hover {
+  background: var(--delete-bg);
+  color: var(--delete-color);
+  border-color: var(--delete-color);
+}
+
+/* vertical card: icon on top, label below */
+.vs-draggable-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 12px;
+  min-width: 72px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  user-select: none;
+  backdrop-filter: blur(6px);
+}
+
+.vs-draggable-node:hover {
+  border-color: var(--accent);
+  background: var(--bg-tertiary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
+}
+
+.vs-draggable-node:active {
+  transform: scale(0.95);
+}
+
+.vs-draggable-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--text-secondary);
+  line-height: 1;
+}
+
+.vs-draggable-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.vs-draggable-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+
+/* ========================================
+   SUBMIT BUTTON — press-in animation
+   ======================================== */
+.vs-submit-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 0;
+  background: var(--submit-bg);
+  border-top: 1px solid var(--toolbar-border);
+  backdrop-filter: blur(10px);
+  transition: background 0.3s ease;
+}
+
+.vs-submit-btn {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 32px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.3px;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  box-shadow: 0 2px 12px rgba(99, 102, 241, 0.3);
+}
+
+.vs-submit-btn:hover {
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.45);
+}
+
+/* press-in on click */
+.vs-submit-btn:active,
+.vs-submit-btn.pressing {
+  transform: scale(0.94) translateY(2px);
+  box-shadow: 0 1px 6px rgba(99, 102, 241, 0.2);
+}
+
+.vs-submit-btn:disabled {
+  opacity: 0.7;
+}
+
+/* ========================================
+   RESULT PANEL — animated slide-in
+   ======================================== */
+.vs-result-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: 60px;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.vs-result-panel {
+  pointer-events: all;
+  background: var(--result-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--result-border);
+  border-radius: 16px;
+  padding: 28px 32px;
+  min-width: 260px;
+  max-width: 320px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255,255,255,0.06);
+  animation: resultSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  text-align: center;
+}
+
+.vs-result-panel.closing {
+  animation: resultSlideOut 0.3s ease-in forwards;
+}
+
+@keyframes resultSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(40px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes resultSlideOut {
+  to {
+    opacity: 0;
+    transform: translateX(30px) scale(0.95);
+  }
+}
+
+.vs-result-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.06);
+  color: var(--text-muted);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+  padding: 0;
+}
+
+.vs-result-close:hover {
+  background: rgba(255,255,255,0.15);
+  color: var(--text-primary);
+}
+
+.vs-result-icon {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.vs-result-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 16px;
+}
+
+.vs-result-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.vs-result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.vs-result-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 8px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.vs-result-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.vs-result-value.success {
+  color: var(--accent-green);
+}
+
+.vs-result-value.warning {
+  color: #f59e0b;
+}
+
+.vs-result-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+/* ===== Node Count Badge ===== */
+.vs-node-count {
+  font-size: 10px;
+  background: var(--badge-bg);
+  color: var(--badge-color);
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-weight: 600;
+  margin-left: auto;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ========================================
+   ANIMATIONS — preserved existing + new
+   ======================================== */
+
+/* node entrance animation (existing — DO NOT CHANGE) */
+@keyframes nodeEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.react-flow__node {
+  animation: nodeEnter 0.25s ease-out;
+}
+
+/* shimmer on node header — light theme (existing — DO NOT CHANGE) */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+[data-theme="light"] .vs-node-header::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(90deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+  pointer-events: none;
+}
